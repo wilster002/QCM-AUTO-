@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "QCM Auto Solver AI",
-  "version": "1.2.0",
-  "description": "Automatisation et résolution intelligente de QCM en arrière-plan via l'IA Gemini.",
+  "version": "2.1.0",
+  "description": "Automatisation et résolution intelligente de QCM via Gemini AI. Mode séquentiel haute stabilité.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -19,7 +19,14 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": [
+        "src/content/utils.js",
+        "src/content/extractor-moodle.js",
+        "src/content/extractor-generic.js",
+        "src/content/clicker.js",
+        "src/content/autopilot-runner.js",
+        "src/content/content-main.js"
+      ],
       "run_at": "document_idle"
     }
   ],

@@ -2,143 +2,527 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Simulation Moodle - CSC374_S05_Quiz (page 4 sur 50)</title>
+  <title id="pageTitle">Simulation Moodle - CSC374_S05_Quiz (page 1 sur 10)</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #f8fafc;
-      padding: 30px;
+      padding: 30px 20px;
       color: #1e293b;
     }
+    h1.quiz-title {
+      max-width: 860px;
+      margin: 0 auto 20px;
+      font-size: 18px;
+      color: #0f172a;
+      border-bottom: 2px solid #bfdbfe;
+      padding-bottom: 10px;
+    }
+    /* Navigation en haut (imite Moodle) */
+    .activity-navigation {
+      max-width: 860px;
+      margin: 0 auto 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .activity-navigation button {
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 20px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .activity-navigation button.current { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .activity-navigation button.answered { background: #dcfce7; border-color: #86efac; }
+
+    /* Bloc question Moodle authentique */
     .que {
       display: flex;
       gap: 20px;
-      max-width: 800px;
-      margin: 0 auto;
+      max-width: 860px;
+      margin: 0 auto 20px;
     }
     .info {
-      width: 140px;
+      width: 150px;
+      min-width: 150px;
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      padding: 12px;
+      padding: 14px 12px;
       font-size: 13px;
+      line-height: 1.6;
     }
-    .info .no {
-      font-weight: bold;
-      font-size: 15px;
-      margin: 0 0 8px 0;
-    }
+    .info .no { font-weight: bold; font-size: 15px; margin-bottom: 6px; }
+    .info .status { color: #64748b; }
+    .info .grade { color: #64748b; }
+    .info .questionflag a { color: #2563eb; font-size: 12px; text-decoration: none; }
+
     .content {
       flex: 1;
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       border-radius: 8px;
-      padding: 24px;
+      padding: 24px 28px;
     }
+    .formulation { }
     .qtext {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 500;
       margin-bottom: 20px;
       color: #0f172a;
+      line-height: 1.6;
     }
     .ablock .answer {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .ablock .answer > div {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 15px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background .15s;
     }
-    .ablock .answer input[type="radio"] {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
+    .ablock .answer > div:hover { background: #dbeafe; border-color: #93c5fd; }
+    .ablock .answer > div.selected { background: #bfdbfe; border-color: #3b82f6; }
+    .ablock .answer input[type="radio"],
+    .ablock .answer input[type="checkbox"] {
+      width: 17px; height: 17px; cursor: pointer; accent-color: #2563eb;
     }
-    .ablock .answer label {
-      cursor: pointer;
-    }
-    .prompt {
-      margin-top: 15px;
-      font-size: 13px;
-    }
-    .prompt a {
-      color: #2563eb;
-      text-decoration: none;
-    }
+    .ablock .answer label { cursor: pointer; font-size: 14.5px; }
+    .answernumber { color: #64748b; margin-right: 4px; }
+    .effacer { margin-top: 14px; }
+    .effacer a { color: #2563eb; font-size: 13px; text-decoration: none; }
+
+    /* Boutons navigation */
     .submitbtns {
-      max-width: 800px;
-      margin: 24px auto;
+      max-width: 860px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
-    .btn {
-      padding: 10px 22px;
+    input[type="submit"], .nav-btn {
+      padding: 10px 26px;
       font-size: 14px;
       font-weight: 600;
       border-radius: 6px;
       cursor: pointer;
+      border: none;
     }
-    .btn-secondary {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+    .mod_quiz-prev-nav {
+      background: #fff;
+      border: 1px solid #cbd5e1 !important;
       color: #2563eb;
     }
-    .btn-primary {
-      background: #0051f9;
-      border: none;
+    .mod_quiz-next-nav {
+      background: #2563eb;
       color: white;
     }
+    .mod_quiz-next-nav:hover { background: #1d4ed8; }
+
+    /* Page résultats */
+    #resultPage {
+      display: none;
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    #resultPage h2 { font-size: 28px; color: #16a34a; margin-bottom: 12px; }
+    #resultPage p { font-size: 16px; color: #64748b; }
+    #resultPage .score { font-size: 48px; font-weight: bold; color: #2563eb; margin: 20px 0; }
+    #resultPage .recap { text-align: left; margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    #resultPage .recap-item { padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    #resultPage .correct { color: #16a34a; font-weight: 600; }
+    #resultPage .wrong { color: #dc2626; font-weight: 600; }
+
+    /* Log panel */
+    #logPanel {
+      max-width: 860px;
+      margin: 24px auto 0;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #94a3b8;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    #logPanel .log-ok { color: #4ade80; }
+    #logPanel .log-warn { color: #fbbf24; }
+    #logPanel .log-info { color: #60a5fa; }
   </style>
 </head>
 <body class="path-mod-quiz">
 
-  <form id="responseform" method="post" action="#">
-    <div id="q4" class="que multichoice notyetanswered">
+  <h1 class="quiz-title">CSC374 — Réseaux & Systèmes Linux — Quiz d'évaluation</h1>
+
+  <!-- Navigation rapide entre questions -->
+  <nav class="activity-navigation" id="questionNav" aria-label="Navigation par question"></nav>
+
+  <!-- Formulaire principal Moodle -->
+  <form id="responseform" method="post" action="#" onsubmit="return false;">
+    <div id="questionArea"></div>
+    <div class="submitbtns" id="navBtns">
+      <input type="submit" name="previous" id="btnPrev"
+             class="mod_quiz-prev-nav" value="Page précédente"
+             onclick="navigatePage(-1); return false;">
+      <input type="submit" name="next" id="btnNext"
+             class="mod_quiz-next-nav" value="Page suivante"
+             onclick="navigatePage(+1); return false;">
+    </div>
+  </form>
+
+  <!-- Page de résultats (injectée uniquement à la fin du quiz) -->
+  <div id="resultPage" style="display:none;"></div>
+
+  <!-- Panneau de log pour observer l'extension -->
+  <div id="logPanel">
+    <span class="log-info">[Test] Page de simulation chargée. Ouvre le popup de l'extension et lance la résolution.</span><br>
+  </div>
+
+<script>
+// =====================================================================
+// DONNÉES : 10 questions CSC374 (Réseaux & Linux) avec bonnes réponses
+// =====================================================================
+const QUESTIONS = [
+  {
+    id: 1,
+    text: "Quel signal Linux envoie-t-il pour une division entière par zéro (#DE) ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "SIGTRAP" },
+      { letter: "b", text: "SIGFPE" },
+      { letter: "c", text: "SIGILL" },
+      { letter: "d", text: "SIGSEGV" }
+    ],
+    correct: "b"
+  },
+  {
+    id: 2,
+    text: "Quelle est la plage d'adresses réservée aux adresses de bouclage (loopback) en IPv4 ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "10.0.0.0/8" },
+      { letter: "b", text: "172.16.0.0/12" },
+      { letter: "c", text: "127.0.0.0/8" },
+      { letter: "d", text: "192.168.0.0/16" }
+    ],
+    correct: "c"
+  },
+  {
+    id: 3,
+    text: "Quelle commande Linux permet d'afficher la table de routage du noyau ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "ifconfig -r" },
+      { letter: "b", text: "netstat -r" },
+      { letter: "c", text: "ping -t" },
+      { letter: "d", text: "traceroute -n" }
+    ],
+    correct: "b"
+  },
+  {
+    id: 4,
+    text: "Dans le modèle OSI, à quelle couche opère le protocole IP ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "Couche 2 — Liaison de données" },
+      { letter: "b", text: "Couche 3 — Réseau" },
+      { letter: "c", text: "Couche 4 — Transport" },
+      { letter: "d", text: "Couche 5 — Session" }
+    ],
+    correct: "b"
+  },
+  {
+    id: 5,
+    text: "Quel mécanisme TCP garantit la livraison fiable des segments ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "Checksum UDP" },
+      { letter: "b", text: "Numéros de séquence et acquittements (ACK)" },
+      { letter: "c", text: "Le protocole ARP" },
+      { letter: "d", text: "Le TTL (Time To Live)" }
+    ],
+    correct: "b"
+  },
+  {
+    id: 6,
+    text: "Quelle est la taille maximale d'un en-tête IPv4 (sans options) ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "20 octets" },
+      { letter: "b", text: "40 octets" },
+      { letter: "c", text: "60 octets" },
+      { letter: "d", text: "8 octets" }
+    ],
+    correct: "a"
+  },
+  {
+    id: 7,
+    text: "Quel protocole est utilisé pour résoudre une adresse IP en adresse MAC sur un réseau local ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "DNS" },
+      { letter: "b", text: "DHCP" },
+      { letter: "c", text: "ARP" },
+      { letter: "d", text: "ICMP" }
+    ],
+    correct: "c"
+  },
+  {
+    id: 8,
+    text: "Quelle permission octale correspond à 'rwxr-xr--' en notation Linux ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "755" },
+      { letter: "b", text: "754" },
+      { letter: "c", text: "644" },
+      { letter: "d", text: "775" }
+    ],
+    correct: "b"
+  },
+  {
+    id: 9,
+    text: "Quel port est utilisé par défaut par le protocole HTTPS ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "80" },
+      { letter: "b", text: "8080" },
+      { letter: "c", text: "443" },
+      { letter: "d", text: "22" }
+    ],
+    correct: "c"
+  },
+  {
+    id: 10,
+    text: "Dans un sous-réseau /26, combien d'adresses hôtes utilisables y a-t-il ?",
+    type: "radio",
+    options: [
+      { letter: "a", text: "30" },
+      { letter: "b", text: "62" },
+      { letter: "c", text: "126" },
+      { letter: "d", text: "14" }
+    ],
+    correct: "b"
+  }
+];
+
+// =====================================================================
+// ÉTAT
+// =====================================================================
+let currentPage = 0; // 0-based (imite Moodle ?page=0)
+const userAnswers = new Array(QUESTIONS.length).fill(null);
+
+// =====================================================================
+// URL SIMULATION — met à jour le paramètre ?page=N dans l'URL
+// (imite Moodle pour que le pipeline de pré-fetch fonctionne)
+// =====================================================================
+function syncUrl(page) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('attempt', '99999');  // ID de tentative simulé
+  url.searchParams.set('cmid', '1234');
+  url.searchParams.set('page', page);
+  history.replaceState({}, '', url.toString());
+}
+
+// =====================================================================
+// RENDU
+// =====================================================================
+function renderPage(page) {
+  syncUrl(page);
+  const q = QUESTIONS[page];
+  const area = document.getElementById('questionArea');
+  const prefix = `q99999:${page}`;
+
+  area.innerHTML = `
+    <div id="q${q.id}" class="que multichoice ${userAnswers[page] ? 'answered' : 'notyetanswered'}">
       <div class="info">
-        <h3 class="no">Question <span class="qno">4</span></h3>
-        <div class="status">Pas encore répondu</div>
+        <h3 class="no">Question <span class="qno">${q.id}</span></h3>
+        <div class="status">${userAnswers[page] ? '✅ Répondu' : 'Pas encore répondu'}</div>
         <div class="grade">Noté sur 1,00</div>
-        <div class="questionflag"><a href="#">Marquer la question</a></div>
+        <div class="questionflag"><a href="#">🏳 Marquer</a></div>
       </div>
       <div class="content">
         <div class="formulation clearfix">
           <h4 class="accesshide" style="display:none;">Texte de la question</h4>
-          <div class="qtext">Quel signal Linux envoie-t-il pour une division entière par zéro (#DE) ?</div>
+          <div class="qtext">${q.text}</div>
           <fieldset class="ablock">
-            <legend class="prompt accesshide" style="display:none;">Réponses</legend>
-            <div class="answer">
-              <div class="r0">
-                <input type="radio" name="q29351:4_answer" value="0" id="q29351:4_answer0">
-                <label for="q29351:4_answer0"><span class="answernumber">a. </span>SIGTRAP</label>
-              </div>
-              <div class="r1">
-                <input type="radio" name="q29351:4_answer" value="1" id="q29351:4_answer1">
-                <label for="q29351:4_answer1"><span class="answernumber">b. </span>SIGFPE</label>
-              </div>
-              <div class="r2">
-                <input type="radio" name="q29351:4_answer" value="2" id="q29351:4_answer2">
-                <label for="q29351:4_answer2"><span class="answernumber">c. </span>SIGILL</label>
-              </div>
-              <div class="r3">
-                <input type="radio" name="q29351:4_answer" value="3" id="q29351:4_answer3">
-                <label for="q29351:4_answer3"><span class="answernumber">d. </span>SIGSEGV</label>
-              </div>
+            <legend class="prompt accesshide" style="display:none;">Choisissez une réponse</legend>
+            <div class="answer" id="answerBlock">
+              ${q.options.map((opt, i) => `
+                <div class="r${i}" id="row_${prefix}_answer${i}">
+                  <input type="${q.type}" name="${prefix}_answer" value="${i}"
+                         id="${prefix}_answer${i}"
+                         ${userAnswers[page] === opt.letter ? 'checked' : ''}
+                         onchange="onAnswerChange(${page}, '${opt.letter}', ${i})">
+                  <label for="${prefix}_answer${i}">
+                    <span class="answernumber">${opt.letter}. </span>${opt.text}
+                  </label>
+                </div>
+              `).join('')}
             </div>
-            <div class="prompt"><a href="#" onclick="document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);return false;">Effacer mon choix</a></div>
+            <div class="effacer">
+              <a href="#" onclick="clearAnswer(${page}); return false;">Effacer mon choix</a>
+            </div>
           </fieldset>
         </div>
       </div>
     </div>
+  `;
 
-    <div class="submitbtns">
-      <input type="submit" name="previous" class="mod_quiz-prev-nav btn btn-secondary" value="Page précédente">
-      <input type="submit" name="next" value="Page suivante" class="mod_quiz-next-nav btn btn-primary">
+  // Boutons
+  document.getElementById('btnPrev').style.display = page === 0 ? 'none' : '';
+  document.getElementById('btnNext').value = page === QUESTIONS.length - 1 ? 'Terminer le test' : 'Page suivante';
+
+  // Titre de la page
+  document.getElementById('pageTitle').textContent = `Simulation Moodle - CSC374_S05_Quiz (page ${page + 1} sur ${QUESTIONS.length})`;
+  document.title = document.getElementById('pageTitle').textContent;
+
+  renderNav();
+  highlightSelected(page);
+  log(`Page ${page + 1}/${QUESTIONS.length} affichée — Q${q.id}: "${q.text.substring(0, 50)}..."`, 'info');
+}
+
+function renderNav() {
+  const nav = document.getElementById('questionNav');
+  nav.innerHTML = QUESTIONS.map((q, i) => `
+    <button onclick="navigateTo(${i})"
+      class="${i === currentPage ? 'current' : ''} ${userAnswers[i] ? 'answered' : ''}">
+      ${i + 1}
+    </button>
+  `).join('');
+}
+
+function highlightSelected(page) {
+  const rows = document.querySelectorAll('.ablock .answer > div');
+  rows.forEach(row => row.classList.remove('selected'));
+  const checked = document.querySelector('.ablock .answer input:checked');
+  if (checked) checked.closest('div').classList.add('selected');
+}
+
+// =====================================================================
+// INTERACTIONS
+// =====================================================================
+function onAnswerChange(page, letter, idx) {
+  userAnswers[page] = letter;
+  highlightSelected(page);
+  renderNav();
+  log(`Réponse enregistrée: Q${page + 1} → "${letter}"`, 'ok');
+}
+
+function clearAnswer(page) {
+  userAnswers[page] = null;
+  document.querySelectorAll('.ablock .answer input').forEach(i => i.checked = false);
+  highlightSelected(page);
+  renderNav();
+}
+
+let isNavigating = false;
+
+function navigatePage(delta) {
+  if (isNavigating) {
+    console.warn('[Simulation] Navigation bloquée (debounce actif).');
+    return;
+  }
+  isNavigating = true;
+  setTimeout(() => { isNavigating = false; }, 800);
+
+  const next = currentPage + delta;
+  if (next < 0) return;
+  if (next >= QUESTIONS.length) {
+    showResults();
+    return;
+  }
+  currentPage = next;
+  renderPage(currentPage);
+}
+
+function navigateTo(page) {
+  currentPage = page;
+  renderPage(currentPage);
+}
+
+function showResults() {
+  document.getElementById('responseform').style.display = 'none';
+  document.querySelector('.activity-navigation').style.display = 'none';
+  document.querySelector('.quiz-title').style.display = 'none';
+  document.getElementById('logPanel').style.display = 'none';
+
+  let correct = 0;
+  const recapHtml = QUESTIONS.map((q, i) => {
+    const given = userAnswers[i];
+    const isOk = given === q.correct;
+    if (isOk) correct++;
+    const givenOpt = q.options.find(o => o.letter === given);
+    const correctOpt = q.options.find(o => o.letter === q.correct);
+    return `
+      <div class="recap-item">
+        <strong>Q${q.id}.</strong> ${q.text.substring(0, 60)}...<br>
+        Votre réponse : <span class="${isOk ? 'correct' : 'wrong'}">${given ? given + '. ' + (givenOpt?.text || '?') : '—'}</span>
+        ${!isOk ? ` | Bonne réponse : <span class="correct">${q.correct}. ${correctOpt?.text}</span>` : ' ✅'}
+      </div>
+    `;
+  }).join('');
+
+  const resultPage = document.getElementById('resultPage');
+  resultPage.innerHTML = `
+    <h2>🎉 Questionnaire terminé !</h2>
+    <p>Résumé de la tentative</p>
+    <div class="score">${correct} / ${QUESTIONS.length}</div>
+    <div class="recap">
+      <h3 style="margin-bottom:12px">Détail des réponses</h3>
+      ${recapHtml}
     </div>
-  </form>
+  `;
+  resultPage.style.display = 'block';
 
+  log(`Quiz terminé ! Score final : ${correct}/${QUESTIONS.length}`, 'ok');
+}
+
+// =====================================================================
+// LOG PANEL
+// =====================================================================
+function log(msg, type = 'info') {
+  const panel = document.getElementById('logPanel');
+  const span = document.createElement('span');
+  span.className = `log-${type}`;
+  const time = new Date().toLocaleTimeString('fr-FR');
+  span.textContent = `[${time}] ${msg}`;
+  panel.appendChild(span);
+  panel.appendChild(document.createElement('br'));
+  panel.scrollTop = panel.scrollHeight;
+}
+
+// Observer les changements de radio (détecte les clics de l'extension)
+document.addEventListener('change', function(e) {
+  if (e.target.type === 'radio' || e.target.type === 'checkbox') {
+    const q = QUESTIONS[currentPage];
+    const selectedVal = parseInt(e.target.value);
+    const opt = q.options[selectedVal];
+    if (opt) {
+      userAnswers[currentPage] = opt.letter;
+      highlightSelected(currentPage);
+      renderNav();
+      const isCorrect = opt.letter === q.correct;
+      log(`[Extension] Cochage détecté: "${opt.letter}. ${opt.text}" ${isCorrect ? '✅ CORRECT' : '❌ Incorrect (attendu: ' + q.correct + ')'}`, isCorrect ? 'ok' : 'warn');
+    }
+  }
+});
+
+// =====================================================================
+// INIT
+// =====================================================================
+renderPage(0);
+</script>
 </body>
 </html>

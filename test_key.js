@@ -4,20 +4,21 @@ if (!key) { console.error("Usage: node test_key.js <API_KEY>"); process.exit(1);
 
 const MODELS_TO_TRY = [
   'gemini-3.8-flash',
-  'gemini-2.0-flash',
-  'gemini-2.0-flash-lite',
-  'gemini-1.5-flash',
-  'gemini-1.5-flash-8b',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-3.6-flash',
   'gemini-2.5-flash',
-  'gemini-pro'
+  'gemini-2.5-flash-lite'
 ];
 
 async function testModel(model) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key.trim() },
       body: JSON.stringify({ contents: [{ parts: [{ text: "1+1=?" }] }], generationConfig: { maxOutputTokens: 4 } })
     });
     const data = await res.json();
@@ -36,9 +37,9 @@ async function testModel(model) {
 }
 
 async function listModels() {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models`;
   try {
-    const res = await fetch(url, { headers: { 'x-goog-api-key': key } });
+    const res = await fetch(url, { headers: { 'x-goog-api-key': key.trim() } });
     const data = await res.json();
     if (res.ok && data.models) {
       console.log('\n--- Modèles listés par l\'API ---');
