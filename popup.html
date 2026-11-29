@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QCM Solver AI</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-title">QCM Solver</span>
+        <span class="brand-version">v1.2</span>
+      </div>
+      <div class="status-pill" id="globalStatusPill">
+        <span class="status-dot" id="globalStatusDot"></span>
+        <span class="status-text" id="globalStatusText">Inactif</span>
+      </div>
+    </header>
+
+    <!-- VUE 1 : TABLEAU DE BORD ACTIF (Affiché quand l'auto-pilote tourne) -->
+    <div id="activeDashboardView" class="view-panel hidden">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-label">Questions traitées</span>
+          <span class="metric-badge">En continu</span>
+        </div>
+        <div class="metric-value" id="dashQuestionsCount">0</div>
+        <div class="metric-footer" id="dashStatusFooter">Résolution en cours...</div>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Pool de clés</span>
+        <span class="info-value" id="dashKeysPool">1 clé configurée</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Onglet cible</span>
+        <span class="info-value" id="dashTabTitle">Page active</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Cadence</span>
+        <span class="info-value" id="dashCadence">3.5 secondes</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Latence IA</span>
+        <span class="info-value" id="dashLatency" style="color: #34d399;">En attente</span>
+      </div>
+
+      <div class="action-stack" style="margin-top: 14px;">
+        <button id="btnStopAutopilotDash" class="btn-danger">
+          Arrêter l'automatisation
+        </button>
+      </div>
+
+      <p class="footnote">
+        Le processus continue de s'exécuter en arrière-plan si vous fermez cette fenêtre.
+      </p>
+    </div>
+
+    <!-- VUE 2 : CONFIGURATION & LANCEMENT (Affiché quand l'auto-pilote est arrêté) -->
+    <div id="setupView" class="view-panel">
+      <!-- Clés API (Multi-clés avec rotation automatique) -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="apiKeys">Clés API Gemini <span id="keysCountBadge" style="text-transform:none; font-weight:400; color:#60a5fa;"></span></label>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-link">Obtenir une clé</a>
+        </div>
+        <div class="input-control">
+          <textarea 
+            id="apiKeys" 
+            rows="3"
+            placeholder="Collez une ou plusieurs clés (une par ligne) :&#10;AIzaSy...&#10;AIzaSy..." 
+            autocomplete="off"
+            spellcheck="false"
+            style="width: 100%; resize: vertical; min-height: 58px; font-family: monospace; font-size: 11px; line-height: 1.4;"
+          ></textarea>
+        </div>
+        <span class="field-feedback" id="keySaveStatus">Bascule automatique en cas de quota atteint</span>
+      </div>
+
+      <!-- Modèle & Cadence -->
+      <div class="form-row">
+        <div class="form-group" style="flex: 1.4;">
+          <label for="modelSelect">Modèle</label>
+          <select id="modelSelect">
+            <option value="auto" selected>Détection automatique</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Recommandé)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-flash-latest">gemini-flash-latest</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
+            <option value="custom">Personnalisé...</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="flex: 1;">
+          <label for="delaySelect">Intervalle</label>
+          <select id="delaySelect">
+            <option value="1500">1.5 s (Rapide)</option>
+            <option value="3500" selected>3.5 s (Optimal)</option>
+            <option value="5000">5.0 s (Sécurisé)</option>
+          </select>
+        </div>
+      </div>
+
+      <input 
+        type="text" 
+        id="customModelInput" 
+        placeholder="Nom du modèle (ex: gemini-3.8-flash)" 
+        class="hidden"
+        style="margin-bottom: 10px;"
+        spellcheck="false"
+      />
+
+      <!-- Options -->
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoNext" checked />
+          <span>Passer automatiquement à la question suivante</span>
+        </label>
+      </div>
+
+      <!-- Actions -->
+      <div class="action-stack">
+        <button id="btnStartAutopilot" class="btn-primary">
+          Lancer l'automatisation
+        </button>
+        <button id="btnBenchmark" class="btn-secondary">
+          Tester la performance des clés
+        </button>
+        <button id="btnSolveSingle" class="btn-secondary" style="font-size: 11px;">
+          Résoudre la question active uniquement
+        </button>
+      </div>
+
+      <!-- Résultats du benchmark -->
+      <div id="benchmarkContainer" class="hidden" style="margin-top: 6px; padding: 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); font-size: 11px;">
+        <div style="font-weight: 600; margin-bottom: 6px; color: var(--text-muted); display:flex; justify-content:space-between;">
+          <span>Test de latence des clés</span>
+          <span id="benchmarkAvg" style="color: #60a5fa;"></span>
+        </div>
+        <div id="benchmarkList" style="display: flex; flex-direction: column; gap: 4px; font-family: monospace;"></div>
+      </div>
+
+      <!-- Notification de statut -->
+      <div class="status-banner hidden" id="statusBanner">
+        <span id="statusBannerText"></span>
+      </div>
+
+      <p class="footnote">
+        Une fois lancée, la fenêtre se ferme et l'extension opère seule en arrière-plan.
+      </p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

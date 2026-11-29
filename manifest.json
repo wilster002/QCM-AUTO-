@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "QCM Auto Solver AI",
+  "version": "1.2.0",
+  "description": "Automatisation et résolution intelligente de QCM en arrière-plan via l'IA Gemini.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "QCM Solver AI"
+  }
+}
